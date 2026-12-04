@@ -232,6 +232,7 @@ const STR = {
     cartClose: 'Close',
     freshStart: 'Fresh start! 🍓',
     soldOut: 'Sold out today',
+    fresasSoldOutTitle: 'Fresas are sold out for today 🍓',
     toppings: 'Toppings',
     toppingsHint: 'Cheesecake & Ice Cream are always +$1 — tap +/- to add extra scoops. Any other extra topping is +$1.',
     freeNote: (used, total) => `${used} of ${total} free toppings used`,
@@ -407,6 +408,7 @@ const STR = {
     cartClose: 'Cerrar',
     freshStart: '¡Nuevo comienzo! 🍓',
     soldOut: 'Agotado hoy',
+    fresasSoldOutTitle: 'Las fresas están agotadas por hoy 🍓',
     toppings: 'Toppings',
     toppingsHint: 'Pastel de queso y helado siempre son +$1 — toca +/- para agregar más. Cualquier otro topping extra es +$1.',
     freeNote: (used, total) => `${used} de ${total} toppings gratis usados`,
@@ -629,6 +631,7 @@ export default function Home({ initialSettings = null, initialSlots = null, prev
   const [redirectSeconds, setRedirectSeconds] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [showWalnutAlert, setShowWalnutAlert] = useState(false);
+  const [showFresasSoldOut, setShowFresasSoldOut] = useState(false);
   const [showRimAlert, setShowRimAlert] = useState(false);
   const [includeRim, setIncludeRim] = useState(true);
   const [shopStatus, setShopStatus] = useState(initialSettings); // null = still checking
@@ -1050,6 +1053,14 @@ export default function Home({ initialSettings = null, initialSlots = null, prev
   // Mini pancakes are hidden until the admin switches them on.
   const pancakesEnabled = !!shopStatus?.pancakes_enabled;
   const kittyEnabled = !!shopStatus?.kitty_pancakes_enabled;
+  // Every fresas flavor is marked sold out: tapping the Fresas tab shows a popup instead.
+  const cupsSoldOut = settingsLoaded && BASES.every((b) => (shopStatus?.sold_out_flavors || []).includes(b.id));
+  // Land on a pancake tab instead of the (unavailable) Fresas tab.
+  useEffect(() => {
+    if (!cupsSoldOut || mode !== 'cups') return;
+    if (pancakesEnabled) selectTab('pancakes');
+    else if (kittyEnabled) selectTab('kitty');
+  }, [cupsSoldOut, mode, pancakesEnabled, kittyEnabled]);
   const pancakeExtrasEnabled = (pancakesEnabled || kittyEnabled) && !!shopStatus?.pancake_extras_enabled;
   const pancakeToppingCap = (sz) => sz.toppings + (pancakeExtrasEnabled ? PANCAKE_MAX_EXTRA_TOPPINGS : 0);
   useEffect(() => {
@@ -1173,6 +1184,10 @@ export default function Home({ initialSettings = null, initialSlots = null, prev
   // moving between the two puts anything already picked into the order
   // first, then starts the other tab fresh.
   function selectTab(key) {
+    if (key === 'cups' && cupsSoldOut) {
+      setShowFresasSoldOut(true);
+      return;
+    }
     if (key === 'pancakes' || key === 'kitty') {
       const wantKitty = key === 'kitty';
       if (isKittySize(pSize) !== wantKitty) {
@@ -2481,6 +2496,14 @@ export default function Home({ initialSettings = null, initialSlots = null, prev
             </button>
             <button className="btn-outline" onClick={() => setShowSheet(false)}>{t.keepEditing}</button>
           </div>
+        </div>
+      </div>
+      <div className={`overlay center-modal${showFresasSoldOut ? ' open' : ''}`} onClick={(e) => e.target === e.currentTarget && setShowFresasSoldOut(false)}>
+        <div className="sheet center-card" style={{ textAlign: 'center' }}>
+          <h3 style={{ marginBottom: 10 }}>{t.fresasSoldOutTitle}</h3>
+          <button className="btn-primary" style={{ width: '100%', marginTop: 14 }} onClick={() => setShowFresasSoldOut(false)}>
+            {t.gotIt}
+          </button>
         </div>
       </div>
       <div className={`overlay center-modal${showWalnutAlert ? ' open' : ''}`} onClick={(e) => e.target === e.currentTarget && setShowWalnutAlert(false)}>

@@ -4,7 +4,7 @@ import Seo, { businessJsonLd } from '../components/Seo';
 import Link from 'next/link';
 import SiteNav from '../components/SiteNav';
 import AddToHomeBanner from '../components/AddToHomeBanner';
-import CupArt from '../components/CupArt';
+import CupVideo from '../components/CupVideo';
 import { PANCAKE_SIZES, KITTY_SIZES, buildPickupTimes, todayDateKey, nowMinutesInShopTz, timeStringToMinutes } from '../lib/menu';
 import { getSupabaseAdmin } from '../lib/supabaseAdmin';
 
@@ -203,7 +203,7 @@ export default function Home({ initialSettings }) {
       <AddToHomeBanner lang={lang} storageKey="fresasA2HSSeen" />
       <main className="site-main">
         <div className="home-hero">
-          <CupArt id="home" className="cupart" />
+          <CupVideo />
           <Link href="/order?tab=cups" className="cup-tap" aria-label={t.orderNow} />
           <span className="cup-sp cup-sp1" aria-hidden="true">✨</span>
           <span className="cup-sp cup-sp2" aria-hidden="true">✨</span>

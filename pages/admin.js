@@ -127,6 +127,12 @@ export default function Admin() {
       .then((j) => j && setPushStats(j))
       .catch(() => {});
   }, [authed]);
+  // Mark this browser as the shop owner's, so orders entered here for a customer
+  // don't send this phone the customer's review request.
+  useEffect(() => {
+    if (!authed) return;
+    try { window.localStorage.setItem('fresasAdminDevice', '1'); } catch (e) {}
+  }, [authed]);
   const [savingSettings, setSavingSettings] = useState(false);
   const [photos, setPhotos] = useState([]);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);

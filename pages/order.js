@@ -708,8 +708,12 @@ export default function Home({ initialSettings = null, initialSlots = null, prev
     try {
       await window.OneSignal.Notifications.requestPermission();
       markNotifyResponded();
-      await window.OneSignal.User.addTag('role', 'customer');
-      if (confirmedOrderId) await window.OneSignal.User.addTag('order_id', confirmedOrderId);
+      let adminDevice = false;
+      try { adminDevice = window.localStorage.getItem('fresasAdminDevice') === '1'; } catch (e) {}
+      if (!adminDevice) {
+        await window.OneSignal.User.addTag('role', 'customer');
+        if (confirmedOrderId) await window.OneSignal.User.addTag('order_id', confirmedOrderId);
+      }
       if (!window.OneSignal.Notifications.permission) {
         setNotifyError(t.notifyDenied);
       } else {
@@ -727,6 +731,9 @@ export default function Home({ initialSettings = null, initialSlots = null, prev
   useEffect(() => {
     if (!submitted || !confirmedOrderId || !oneSignalReady) return;
     try {
+      // The shop owner's own phone (signed in to Admin) entering an order for a
+      // customer must not be tagged, or it gets that customer's review request.
+      if (window.localStorage.getItem('fresasAdminDevice') === '1') return;
       if (window.OneSignal?.Notifications?.permission) {
         window.OneSignal.User.addTag('order_id', confirmedOrderId);
         reportPushDevice(confirmedOrderId);
